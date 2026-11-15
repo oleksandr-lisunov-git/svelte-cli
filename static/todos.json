@@ -1,0 +1,5 @@
+[
+  { "id": 1, "title": "Learn Svelte 5 runes", "completed": false },
+  { "id": 2, "title": "Master component composition", "completed": true },
+  { "id": 3, "title": "Build a portfolio site", "completed": false }
+]
