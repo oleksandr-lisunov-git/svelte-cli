@@ -1,6 +1,8 @@
 import { json } from '@sveltejs/kit';
 import todos from '../../../../static/todos.json';
 
+const PORT = 5174;
+
 export async function GET({ url }) {
   const filterCompleted = url.searchParams.get('completed') === 'true';
 

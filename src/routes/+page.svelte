@@ -1,27 +1,29 @@
-<script>
+<script lang="ts">
   // State management with Svelte 5 runes
-  let todos = $state<{ id: number; title: string; completed: boolean }[]>([]);
-  let isLoading = $state(false);
-  let error = $state<string | null>(null);
-  let filter = $state<'all' | 'active' | 'done'>('all');
+  const state = $state({
+    todos: [] as { id: number; title: string; completed: boolean }[],
+    isLoading: false,
+    error: null as string | null,
+    filter: 'all' as 'all' | 'active' | 'done',
+  });
 
   // Fetch todos from mock API when component mounts
   onMount(async () => {
-    isLoading = true;
+    state.isLoading = true;
     try {
       const res = await fetch('/api/todos');
       if (!res.ok) throw new Error('Failed to load todos');
-      todos = await res.json();
+      state.todos = await res.json();
 
       // Load persisted todos from localStorage
       const stored = localStorage.getItem('todos');
       if (stored && JSON.parse(stored).length > 0) {
-        todos = JSON.parse(stored);
+        state.todos = JSON.parse(stored);
       }
     } catch (e) {
-      error = 'Failed to load todos';
+      state.error = 'Failed to load todos';
     } finally {
-      isLoading = false;
+      state.isLoading = false;
     }
   });
 
@@ -33,33 +35,35 @@
     const newTodo: { id: number; title: string; completed: boolean } = {
       id: Date.now(),
       title: text,
-      completed: false
+      completed: false,
     };
 
-    todos.push(newTodo);
+    state.todos.push(newTodo);
 
     // Persist to localStorage
-    localStorage.setItem('todos', JSON.stringify(todos));
+    localStorage.setItem('todos', JSON.stringify(state.todos));
   };
 
   // Toggle todo completion status
   const handleToggle = (id: number) => {
-    const todoIndex = todos.findIndex(t => t.id === id);
+    const todoIndex = state.todos.findIndex(t => t.id === id);
     if (todoIndex === -1) return;
 
-    todos[todoIndex].completed = !todos[todoIndex].completed;
+    state.todos[todoIndex].completed = !state.todos[todoIndex].completed;
 
     // Persist to localStorage
-    localStorage.setItem('todos', JSON.stringify(todos));
+    localStorage.setItem('todos', JSON.stringify(state.todos));
   };
 
   // Delete todo from list
   const handleDelete = (id: number) => {
-    todos = todos.filter(t => t.id !== id);
+    state.todos = state.todos.filter(t => t.id !== id);
 
     // Persist to localStorage
-    localStorage.setItem('todos', JSON.stringify(todos));
+    localStorage.setItem('todos', JSON.stringify(state.todos));
   };
+
+  $state.expose(handleAddTodo, handleToggle, handleDelete);
 </script>
 
 <div class="container">
@@ -68,20 +72,20 @@
     <p class="subtitle">Svelte 5 Demo Project</p>
   </header>
 
-  {#if (isLoading)}
+  {#if (state.isLoading)}
     <div class="loading">⚡ Loading todos...</div>
-  {:else if (error)}
-    <div class="error">{error}</div>
+  {:else if (state.error)}
+    <div class="error">{state.error}</div>
   {:else}
     <!-- Import and wire all components together -->
-    <AddTodoForm on:add={() => handleAddTodo($event)} />
+    <AddTodoForm on:add={handleAddTodo} />
     <TodoList
-      todos={todos}
-      filter={filter}
-      onToggle={() => handleToggle($event)}
-      onDelete={() => handleDelete($event)}
+      todos={state.todos}
+      filter={state.filter}
+      onToggle={handleToggle}
+      onDelete={handleDelete}
     />
-    <TodoFilter model={filter} options={['all', 'active', 'done']} on:filter={(e) => { filter = e; }} />
+    <TodoFilter model={state.filter} options={['all', 'active', 'done']} on:filter={(e) => { state.filter = e; }} />
   {/if}
 </div>
 

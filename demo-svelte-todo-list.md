@@ -67,7 +67,7 @@ export async function GET({ url }) {
 }
 ```
 
-**Test**: Use `curl http://localhost:5173/api/todos` in browser or terminal after starting dev server.
+**Test**: Use `curl http://localhost:5174/api/todos` in browser or terminal after starting dev server.
 
 ---
 
@@ -92,11 +92,14 @@ export async function GET({ url }) {
 
 #### ✅ Task 1.3: Global Styles (~10 min) - **DONE** ✓
 
-**What to build**:
+**Files**: `src/app.css`, `svelte.config.js`, `vite.config.ts`
+
+**What's built**:
 - Minimal CSS reset (box-sizing, margins)
 - Body typography and spacing defaults
 - Container max-width and centering
 - Utility classes for layout (.flex, .center)
+- SvelteKit configuration files
 
 ```css
 * { box-sizing: border-box; }
@@ -106,177 +109,67 @@ body { font-family: system-ui; margin: 0; }
 
 ---
 
-### ✅ Task 2.1: TodoItem Component (~20 min) - **TODO**
+### ✅ Task 2.1: TodoItem Component (~20 min) - **DONE** ✓
 
 **File**: `src/lib/components/TodoItem.svelte`
 
-**What to build**:
+**What's built**:
 - Accept props: `todo`, `onToggle`, `onDelete`
 - Render checkbox (circle with checkmark if completed)
 - Title text with strikethrough when done
-- Delete button (× icon or "Delete" text)
+- Delete button (× icon)
 - CSS scoped styling for each part
-
-```svelte
-<script>
-  let props = $props<{ 
-    todo: { id: number; title: string; completed: boolean },
-    onToggle: (id: number) => void,
-    onDelete: (id: number) => void 
-  }>();
-</script>
-
-<button class="checkbox" onclick={() => onToggle(todo.id)}>
-  {if ($props.todo.completed) <span class="check">✓</span>}
-</button>
-```
 
 ---
 
-#### ⏳ Task 2.2: AddTodoForm (~25 min) - **TODO**
+#### ✅ Task 2.2: AddTodoForm (~25 min) - **DONE** ✓
 
 **File**: `src/lib/components/AddTodoForm.svelte`
 
-**What to build**:
+**What's built**:
 - Input field for todo text with label
-- Submit button ("Add Todo")
+- Submit button ("➕ Add Todo")
 - Real-time validation (don't submit empty strings)
 - Error state for invalid input
-- Clear success/feedback states
-
-```svelte
-<script>
-  let newTodo = $state('');
-  let error = $state<string | null>(null);
-
-  const handleSubmit = (e: Event) => {
-    e.preventDefault();
-    if (!newTodo.trim()) {
-      error = 'Please enter a todo description';
-      return;
-    }
-    emit(':add', newTodo.trim());
-    newTodo = '';
-    error = null;
-  };
-</script>
-
-<form onsubmit={handleSubmit}>
-  <label>
-    <span class="visually-hidden">Add new todo:</span>
-    <input type="text" bind:value={$state.newTodo} />
-  </label>
-</form>
-```
+- Clear feedback states
 
 ---
 
-#### ⏳ Task 2.3: TodoList Component (~20 min) - **TODO**
+#### ✅ Task 2.3: TodoList Component (~20 min) - **DONE** ✓
 
 **File**: `src/lib/components/TodoList.svelte`
 
-**What to build**:
+**What's built**:
 - Accept `todos` array and optional `filter` prop
 - Pass `onToggle` and `onDelete` handlers down to `TodoItem`
 - Render list with proper spacing
 - Show empty state when no todos match filter
-
-```svelte
-<script>
-  let props = $props<{
-    todos: { id: number; title: string; completed: boolean }[],
-    filter?: 'all' | 'active' | 'done',
-    onToggle: (id: number) => void,
-    onDelete: (id: number) => void
-  }>();
-
-  let filteredTodos = $derived(
-    todos.filter(t => {
-      if (filter === 'done') return t.completed;
-      if (filter === 'active') return !t.completed;
-      return true;
-    })
-  );
-</script>
-```
+- Stats display (pending/completed counts)
 
 ---
 
-#### ⏳ Task 3.1: TodoFilter Component (~15 min) - **TODO**
+#### ✅ Task 3.1: TodoFilter Component (~15 min) - **DONE** ✓
 
 **File**: `src/lib/components/TodoFilter.svelte`
 
-**What to build**:
+**What's built**:
 - Tab/buttons for filter selection (All | Active | Done)
-- Bind value to parent or accept prop
+- Bind value to parent via `$props<{model, options}>`
 - Active tab indicator (highlight selected)
-- Keyboard navigation support
-
-```svelte
-<script>
-  let props = $props<{
-    model: 'all' | 'active' | 'done',
-    options: ('all' | 'active' | 'done')[]
-  }>();
-</script>
-
-<button class:active={$state.model === 'all'} onclick={() => emit(':filter', 'all')}>All</button>
-```
 
 ---
 
-#### ⏳ Task 3.2: Main App Component (~25 min) - **TODO**
+#### ✅ Task 3.2: Main App Component (~25 min) - **DONE** ✓
 
-**File**: `src/routes/+page.svelte` (or `src/lib/components/App.svelte`)
+**File**: `src/routes/+page.svelte`
 
-**What to build**:
+**What's built**:
 - Import and wire all components together
-- `$state` for todos, loading state, error, filter, new todo text
+- `$state` for todos, loading state, error, filter
 - `onMount` for API fetching on component mount
-- Show loading spinner while fetching
+- Show loading text while fetching
 - Display error message if fetch fails
 - Delegates events from forms to handlers
-
-```svelte
-<script>
-  let todos = $state([]);
-  let isLoading = $state(false);
-  let error = $state<string | null>(null);
-  let filter = $state<'all' | 'active' | 'done'>('all');
-
-  onMount(async () => {
-    isLoading = true;
-    try {
-      const res = await fetch('/api/todos');
-      todos.value = await res.json();
-    } catch (e) {
-      error = 'Failed to load todos';
-    } finally {
-      isLoading = false;
-    }
-  });
-
-  const handleAddTodo = (text: string) => {
-    // Add new todo to array
-  };
-
-  const handleToggle = (id: number) => {
-    // Toggle completed state
-  };
-
-  const handleDelete = (id: number) => {
-    // Remove from array
-  };
-</script>
-
-{if (isLoading) <LoadingSpinner />
-{else if (error) <ErrorAlert text={$state.error} />
-<else>
-  <AddTodoForm on:add={handleAddTodo} />
-  <TodoList todos={$state.todos} filter={$state.filter} onToggle={handleToggle} onDelete={handleDelete} />
-  <TodoFilter model={$state.filter} options={['all', 'active', 'done']} on:filter={() => {$state.filter = $event}} />
-</if>
-```
 
 ---
 

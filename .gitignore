@@ -1,0 +1,34 @@
+# ---- Dependencies ----
+node_modules
+
+# ---- Build output (SvelteKit default output dir is "build") ----
+/build
+dist
+/package
+
+# ---- Generated / typecheck artifacts ----
+/.svelte-kit
+/env.d.json
+/src/service-worker.js
+/src/service-worker*.js.map
+
+# ---- Vite ----
+vite.config.ts.timestamp-*
+*.local
+
+# ---- Environment variables (keep a sample) ----
+.env
+.env.*
+!.env.example
+
+# ---- Playwright ----
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# ---- Logs & OS noise ----
+*.log
+npm-debug.log*
+yarn-error.log*
+.DS_Store
